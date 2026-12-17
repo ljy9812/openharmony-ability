@@ -74,8 +74,22 @@ interface WindowMenuBar {
 
 const windowMenuBars: Map<string, WindowMenuBar> = new Map();
 
+/** Fallback identity when the window can no longer report its properties. */
+const UNKNOWN_WINDOW_KEY = "native:unavailable";
+
+/**
+ * Window identity for menubar routing. Window event handlers can still run
+ * after the native window has been destroyed, where getWindowProperties()
+ * throws 1300002 ("The window is not created or destroyed"); returning a
+ * fallback lets lookup callers use the process-wide slot instead of crashing
+ * the event handler.
+ */
 export function menuKeyForWindow(win: window.Window): string {
-  return `native:${win.getWindowProperties().id}`;
+  try {
+    return `native:${win.getWindowProperties().id}`;
+  } catch {
+    return UNKNOWN_WINDOW_KEY;
+  }
 }
 
 /** Register one window's presentation. A stale owner cannot remove its replacement. */
