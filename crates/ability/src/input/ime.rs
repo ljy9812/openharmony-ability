@@ -247,6 +247,7 @@ impl OpenHarmonyApp {
             return;
         }
         crate::waker::clear_scheduled(&self.waker, &self.input_queue);
+        let mut handled_wake = false;
         loop {
             let delivery = match self.input_queue.pop() {
                 Ok(Some(delivery)) => delivery,
@@ -262,6 +263,13 @@ impl OpenHarmonyApp {
                     if let Some(handler) = self.event_loop.borrow_mut().as_mut() {
                         handler(Event::UserEvent);
                     }
+                    // A redraw handler can enqueue the next frame's wake while it runs
+                    // (continuous animation, thumbnail cooking, ...). Draining that wake
+                    // in this same turn lets a steady stream of frames hold the ArkTS
+                    // main-thread task forever, which the system reports as
+                    // THREAD_BLOCK_6S. Yield after one wake and let the scheduler call us
+                    // again for any remaining deliveries.
+                    handled_wake = true;
                 }
                 Delivery::Input {
                     owner,
@@ -287,6 +295,12 @@ impl OpenHarmonyApp {
                 }
             }
             self.drain_after_input();
+            if handled_wake {
+                break;
+            }
+        }
+        if self.input_queue.has_pending() {
+            crate::waker::schedule_input(&self.waker, &self.input_queue);
         }
     }
 }
