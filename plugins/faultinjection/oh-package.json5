@@ -4,7 +4,7 @@
     "email": "southorange0929@foxmail.com",
   },
   "dependencies": {
-    "@ohos-rs/ability": "https://github.com/harmony-contrib/openharmony-ability.git#10320778560ee5a8f4ddb720ab5ec7f98997f5d2&path:native_ability",
+    "@ohos-rs/ability": "https://github.com/ljy9812/openharmony-ability.git#10320778560ee5a8f4ddb720ab5ec7f98997f5d2&path:native_ability",
   },
   "description": "Coverage-testing fault injection bridge plugin for @ohos-rs/ability",
   "keywords": [
