@@ -5,11 +5,20 @@ interface WindowSlotEntry<T> {
   value: T;
 }
 
+/** Fallback identity when the window can no longer report its properties. */
+const UNKNOWN_WINDOW_KEY = "native:unavailable";
+
+/**
+ * Window identity for slot routing. Window event handlers can still run after
+ * the native window has been destroyed, where getWindowProperties() throws
+ * 1300002 ("The window is not created or destroyed"); returning a fallback lets
+ * lookup callers use the process-wide slot instead of crashing the event handler.
+ */
 export function windowSlotKey(win: window.Window): string {
   try {
     return `native:${win.getWindowProperties().id}`;
-  } catch (error) {
-    throw new Error(`windowSlotKey: getWindowProperties failed: ${String(error)}`);
+  } catch {
+    return UNKNOWN_WINDOW_KEY;
   }
 }
 
