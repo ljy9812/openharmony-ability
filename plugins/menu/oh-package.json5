@@ -4,7 +4,7 @@
     "email": "southorange0929@foxmail.com",
   },
   "dependencies": {
-    "@ohos-rs/ability": "workspace:*",
+    "@ohos-rs/ability": "https://github.com/harmony-contrib/openharmony-ability.git#b06a15de71e457bc93323b74b13d1851df1bc2d0&path:native_ability",
   },
   "description": "Menu capability plugin for @ohos-rs/ability",
   "keywords": ["ohos-rs", "NAPI", "Rust", "node-addon", "openharmony", "harmonynext", "menu"],
