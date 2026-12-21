@@ -341,7 +341,9 @@ impl OpenHarmonyApp {
                 break;
             }
         }
-        if self.input_queue.has_pending() {
+        // Only a yielded wake leaves ready work behind. An unresolved IME key on its
+        // own is not work to poll for: its post-IME callback drains it when it arrives.
+        if handled_wake && self.input_queue.has_pending() {
             crate::waker::schedule_input(&self.waker, &self.input_queue);
         }
     }
